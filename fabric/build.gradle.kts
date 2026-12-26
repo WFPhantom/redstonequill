@@ -7,7 +7,8 @@ dependencies {
     minecraft("com.mojang:minecraft:${"minecraft_version"()}")
     mappings(loom.officialMojangMappings())
     modImplementation("net.fabricmc:fabric-loader:${"fabric_loader_version"()}")
-    modImplementation("net.fabricmc.fabric-api:fabric-api:${"fabric_api_version"()}") // Optional
+    modImplementation("net.fabricmc.fabric-api:fabric-api:${"fabric_api_version"()}")
+    modImplementation("maven.modrinth:jade:${"jade_version"()}+fabric")
     // implementation("net.fabricmc:fabric-language-kotlin:${"fabric_kotlin_version"()}") // Optional
 }
 

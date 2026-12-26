@@ -20,6 +20,9 @@
     ],
     "client": [
       "com.wfphantom.redstonequill.RedstoneQuillClient"
+    ],
+    "jade": [
+      "com.wfphantom.redstonequill.plugins.JadePlugin"
     ]
   },
   "depends": {

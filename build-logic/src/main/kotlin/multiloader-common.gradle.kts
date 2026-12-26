@@ -14,13 +14,17 @@ kotlin {
     jvmToolchain("java_version"().toInt())
 }
 
-repositories {}
+repositories {
+    maven { url = uri("https://api.modrinth.com/maven") }
+}
 
 tasks.withType<Jar>().configureEach {
+    val modName = "mod_name"()
     from(rootProject.file("LICENSE")) {
-        rename { "${it}_${"mod_name"()}" }
+        rename { "${it}_$modName" }
     }
 }
+
 
 tasks.named<Jar>("jar") {
     manifest {
@@ -54,8 +58,7 @@ tasks.named<ProcessResources>("processResources") {
         "java_version" to "java_version"(),
         "issue_tracker" to "issue_tracker"(),
         "homepage" to "homepage"(),
-        "logo" to "logo"(),
-        "update_json_url" to "update_json_url"()
+        "logo" to "logo"()
     )
 
     val jsonExpandProps = expandProps.mapValues { (_, value) ->

@@ -4,6 +4,7 @@ plugins {
 }
 
 val neo_form_version = project.property("neo_form_version") as String
+val jade_version = project.property("jade_version") as String
 
 neoForge {
     neoFormVersion = neo_form_version
@@ -19,11 +20,15 @@ neoForge {
 dependencies {
     // Fabric and NeoForge both bundle Fabric Mixin, so it is safe to use it in common
     // If you need to update, check what version they are using to see what is compatible
-    // https://github.com/neoforged/NeoForge/blob/26.2.x/gradle.properties#L37
+    // https://github.com/neoforged/NeoForge/blob/1.21.1/gradle.properties#L42
     // https://github.com/FabricMC/fabric-loader/blob/master/gradle.properties#L12
-    compileOnly("net.fabricmc:sponge-mixin:0.17.3+mixin.0.8.7")
+    compileOnly("net.fabricmc:sponge-mixin:0.16.4+mixin.0.8.7")
     // Fabric and NeoForge both bundle MixinExtras, so it is safe to use it in common
-    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.4")!!)
+    // If you need to update, check what version they are using to see what is compatible
+    // https://github.com/neoforged/NeoForge/blob/1.21.1/gradle.properties#L60
+    // https://github.com/FabricMC/fabric-loader/blob/master/gradle.properties#L13
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.5")!!)
+    compileOnly("maven.modrinth:jade:${jade_version}+neoforge")
 }
 
 configurations {

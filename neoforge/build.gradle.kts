@@ -42,10 +42,6 @@ neoForge {
         }
     }
 }
-repositories {
-    maven { url = uri("https://api.modrinth.com/maven") }
-}
-
 dependencies {
     compileOnly("maven.modrinth:jade:${"jade_version"()}+neoforge")
 }
