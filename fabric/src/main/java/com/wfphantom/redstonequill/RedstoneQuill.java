@@ -1,32 +1,19 @@
-/*
- * @file ModRedstonePen.java
- * @author Stefan Wilhelm (wile)
- * @copyright (C) 2020 Stefan Wilhelm
- * @license MIT (see https://opensource.org/licenses/MIT)
- */
 package com.wfphantom.redstonequill;
 
-import com.mojang.logging.LogUtils;
-import com.wfphantom.redstonequill.libmc.Networking;
-import com.wfphantom.redstonequill.libmc.Registries;
+import com.wfphantom.redstonequill.blocks.RedstoneTrack;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.world.item.BlockItem;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.CreativeModeTabs;
-import org.slf4j.Logger;
-
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public class RedstoneQuill implements ModInitializer {
-    public static final String MODID = "redstonequill";
-    public static final Logger LOGGER = LogUtils.getLogger();
-
+    @Override
     public void onInitialize() {
-        Registries.init();
-        Networking.init();
-        ModContent.init();
-        ModContent.initReferences();
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.REDSTONE_BLOCKS).register(entries -> Registries.getRegisteredItems().forEach(it -> {
-            if (!(it instanceof BlockItem bit) || (bit.getBlock() != ModContent.references.TRACK_BLOCK)) entries.accept(it);
-        }));
+        ModContent.registerBlocks((id, block) -> Registry.register(BuiltInRegistries.BLOCK, id, block));
+        ModContent.registerItems((id, item) -> Registry.register(BuiltInRegistries.ITEM, id, item));
+        ModContent.registerBlockEntities((id, type) -> Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id, type), BlockEntityType.Builder.of(RedstoneTrack.TrackBlockEntity::new, ModContent.TRACK_BLOCK).build(null));
+        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.REDSTONE_BLOCKS).register(entries -> entries.accept(ModContent.QUILL_ITEM));
     }
 }

@@ -8,7 +8,7 @@ package com.wfphantom.redstonequill.detail;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.wfphantom.redstonequill.RedstoneQuill;
+import com.wfphantom.redstonequill.Constants;
 import com.wfphantom.redstonequill.blocks.RedstoneTrack;
 import com.wfphantom.redstonequill.blocks.RedstoneTrack.defs.connections;
 import net.minecraft.client.Minecraft;
@@ -17,41 +17,42 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.neoforge.client.model.data.ModelData;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 public class ModRenderers {
-    @OnlyIn(Dist.CLIENT)
     public static class TrackTer implements BlockEntityRenderer<RedstoneTrack.TrackBlockEntity> {
-        private static final ModelResourceLocation[] model_rls = new ModelResourceLocation[RedstoneTrack.defs.STATE_FLAG_WIR_COUNT];
-        private static final ModelResourceLocation[] modelm_rls = new ModelResourceLocation[RedstoneTrack.defs.STATE_FLAG_CON_COUNT];
-        private static final ModelResourceLocation[] modelc_rls = new ModelResourceLocation[RedstoneTrack.defs.STATE_FLAG_CON_COUNT];
+        private static final ResourceLocation[] model_rls = new ResourceLocation[RedstoneTrack.defs.STATE_FLAG_WIR_COUNT];
+        private static final ResourceLocation[] modelm_rls = new ResourceLocation[RedstoneTrack.defs.STATE_FLAG_CON_COUNT];
+        private static final ResourceLocation[] modelc_rls = new ResourceLocation[RedstoneTrack.defs.STATE_FLAG_CON_COUNT];
         private static final ArrayList<Vec3> power_rgb = new ArrayList<>();
         private static int tesr_error_counter = 4;
+        private final Function<ResourceLocation, BakedModel> models;
 
-        public static List<ModelResourceLocation> registerModels() {
-            List<ModelResourceLocation> resources_to_register = new ArrayList<>();
+        public TrackTer(Function<ResourceLocation, BakedModel> models) {
+            this.models = models;
+        }
+
+        public static List<ResourceLocation> registerModels() {
+            List<ResourceLocation> resources_to_register = new ArrayList<>();
 
             RedstoneTrack.defs.models.STATE_WIRE_MAPPING.entrySet().forEach((kv -> {
-                final ModelResourceLocation mrl = new ModelResourceLocation(ResourceLocation.tryBuild(RedstoneQuill.MODID, kv.getValue()).withPrefix("item/"), "standalone");
+                final ResourceLocation mrl = Constants.id("item/" + kv.getValue());
                 for (int i = 0; i < RedstoneTrack.defs.STATE_FLAG_WIR_COUNT; ++i) {
                     if ((kv.getKey() & (1L << (RedstoneTrack.defs.STATE_FLAG_WIR_POS + i))) != 0) {
                         model_rls[i] = mrl;
                         break;
                     }
                 }
-                resources_to_register.add(mrl); //  net.neoforged.client.model.ForgeModelBakery.addSpecialModel(mrl);
+                resources_to_register.add(mrl);
             }));
             RedstoneTrack.defs.models.STATE_CONNECT_MAPPING.entrySet().forEach((kv -> {
-                ModelResourceLocation mrl = new ModelResourceLocation(ResourceLocation.tryBuild(RedstoneQuill.MODID, kv.getValue()).withPrefix("item/"), "standalone");
+                ResourceLocation mrl = Constants.id("item/" + kv.getValue());
                 for (int i = 0; i < RedstoneTrack.defs.STATE_FLAG_CON_COUNT; ++i) {
                     if ((kv.getKey() & (1L << (RedstoneTrack.defs.STATE_FLAG_CON_POS + i))) != 0) {
                         modelc_rls[i] = mrl;
@@ -61,7 +62,7 @@ public class ModRenderers {
                 resources_to_register.add(mrl);
             }));
             RedstoneTrack.defs.models.STATE_CNTWIRE_MAPPING.entrySet().forEach((kv -> {
-                ModelResourceLocation mrl = new ModelResourceLocation(ResourceLocation.tryBuild(RedstoneQuill.MODID, kv.getValue()).withPrefix("item/"), "standalone");
+                ResourceLocation mrl = Constants.id("item/" + kv.getValue());
                 for (int i = 0; i < RedstoneTrack.defs.STATE_FLAG_CON_COUNT; ++i) {
                     if ((kv.getKey() & (1L << (RedstoneTrack.defs.STATE_FLAG_CON_POS + i))) != 0) {
                         modelm_rls[i] = mrl;
@@ -97,8 +98,8 @@ public class ModRenderers {
                     for (int i = 0; i < wirfc; ++i, flag <<= 1) {
                         if ((wirfl & flag) == 0) continue;
                         final Vec3 rgb = getPowerRGB(te.getSidePower(connections.CONNECTION_BIT_ORDER[i / 4]));
-                        final BakedModel model = Minecraft.getInstance().getModelManager().getModel(model_rls[i]);
-                        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(mxs.last(), vxb, null, model, (float) rgb.x(), (float) rgb.y(), (float) rgb.z(), combinedLightIn, combinedOverlayIn, ModelData.EMPTY, null);
+                        final BakedModel model = models.apply(model_rls[i]);
+                        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(mxs.last(), vxb, null, model, (float) rgb.x(), (float) rgb.y(), (float) rgb.z(), combinedLightIn, combinedOverlayIn);
                     }
                 }
                 {
@@ -110,13 +111,13 @@ public class ModRenderers {
                     for (int i = 0; i < confc; ++i, con <<= 1, wir <<= 4) {
                         if (((wirfl & wir) == 0) && ((confl & con) == 0)) continue;
                         final Vec3 rgb = getPowerRGB(te.getSidePower(connections.CONNECTION_BIT_ORDER[i]));
-                        final BakedModel model = ((confl & con) == 0) ? Minecraft.getInstance().getModelManager().getModel(modelm_rls[i])  // center model
-                                : Minecraft.getInstance().getModelManager().getModel(modelc_rls[i]); // connection blob model
-                        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(mxs.last(), vxb, null, model, (float) rgb.x(), (float) rgb.y(), (float) rgb.z(), combinedLightIn, combinedOverlayIn, ModelData.EMPTY, null);
+                        final BakedModel model = ((confl & con) == 0) ? models.apply(modelm_rls[i])  // center model
+                                : models.apply(modelc_rls[i]); // connection blob model
+                        Minecraft.getInstance().getBlockRenderer().getModelRenderer().renderModel(mxs.last(), vxb, null, model, (float) rgb.x(), (float) rgb.y(), (float) rgb.z(), combinedLightIn, combinedOverlayIn);
                     }
                 }
             } catch (Throwable e) {
-                if (--tesr_error_counter <= 0) RedstoneQuill.LOGGER.error("TER was disabled because broken", e);
+                if (--tesr_error_counter <= 0) Constants.LOGGER.error("TER was disabled because broken", e);
             }
             mxs.popPose();
         }

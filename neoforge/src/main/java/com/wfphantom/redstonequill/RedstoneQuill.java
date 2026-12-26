@@ -1,35 +1,28 @@
 package com.wfphantom.redstonequill;
 
-import com.mojang.logging.LogUtils;
-import com.wfphantom.redstonequill.libmc.Networking;
-import com.wfphantom.redstonequill.libmc.Registries;
+import com.wfphantom.redstonequill.blocks.RedstoneTrack;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import org.slf4j.Logger;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
-@Mod(RedstoneQuill.MODID)
+@Mod(Constants.MODID)
 public class RedstoneQuill {
-    // TODO: Make work with shaders (emissive texture)
-    // TODO: Make redstone unplacable with config
-    // TODO: Check why redstone is not updating properly
-    // TODO: Color code lines
-    public static final String MODID = "redstonequill";
-    public static final Logger LOGGER = LogUtils.getLogger();
-
     public RedstoneQuill(IEventBus bus) {
-        Registries.register(bus);
-        bus.addListener(RedstoneQuill::onRegisterNetwork);
+        bus.addListener(RedstoneQuill::onRegister);
         bus.addListener(RedstoneQuill::onBuildCreativeTabContents);
     }
 
-    public static void onBuildCreativeTabContents(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) event.accept(Registries.QUILL_ITEM.get());
+    private static void onRegister(RegisterEvent event) {
+        event.register(Registries.BLOCK, registry -> ModContent.registerBlocks(registry::register));
+        event.register(Registries.ITEM, registry -> ModContent.registerItems(registry::register));
+        event.register(Registries.BLOCK_ENTITY_TYPE, registry -> ModContent.registerBlockEntities(registry::register, BlockEntityType.Builder.of(RedstoneTrack.TrackBlockEntity::new, ModContent.TRACK_BLOCK).build(null)));
     }
 
-    private static void onRegisterNetwork(final RegisterPayloadHandlersEvent event) {
-        Networking.init(event.registrar("v1"));
+    private static void onBuildCreativeTabContents(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.REDSTONE_BLOCKS) event.accept(ModContent.QUILL_ITEM);
     }
 }

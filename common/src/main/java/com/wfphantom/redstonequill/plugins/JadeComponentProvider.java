@@ -1,6 +1,6 @@
 package com.wfphantom.redstonequill.plugins;
 
-import com.wfphantom.redstonequill.RedstoneQuill;
+import com.wfphantom.redstonequill.Constants;
 import com.wfphantom.redstonequill.blocks.RedstoneTrack;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -10,10 +10,9 @@ import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
-
 public enum JadeComponentProvider implements IBlockComponentProvider {
     INSTANCE;
-    private static final ResourceLocation TRACK_POWER_ID = ResourceLocation.fromNamespaceAndPath(RedstoneQuill.MODID, "track_power");
+    private static final ResourceLocation TRACK_POWER_ID = Constants.id("track_power");
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {

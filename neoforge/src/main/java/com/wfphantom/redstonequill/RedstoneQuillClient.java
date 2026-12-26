@@ -1,25 +1,26 @@
 package com.wfphantom.redstonequill;
 
 import com.wfphantom.redstonequill.detail.ModRenderers;
-import com.wfphantom.redstonequill.libmc.Registries;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 
-@Mod(value = RedstoneQuill.MODID, dist = Dist.CLIENT)
-@EventBusSubscriber(modid = RedstoneQuill.MODID, value = Dist.CLIENT)
+@Mod(value = Constants.MODID, dist = Dist.CLIENT)
 public class RedstoneQuillClient {
-    @SubscribeEvent
-    public static void onClientSetup(final FMLClientSetupEvent event) {
-        BlockEntityRenderers.register(Registries.TRACK_BLOCK_ENTITY.get(), renderer -> new ModRenderers.TrackTer());
+    public RedstoneQuillClient(IEventBus bus) {
+        bus.addListener(RedstoneQuillClient::onRegisterRenderers);
+        bus.addListener(RedstoneQuillClient::onRegisterModels);
     }
 
-    @SubscribeEvent
-    public static void onRegisterModels(final ModelEvent.RegisterAdditional event) {
-        ModRenderers.TrackTer.registerModels().forEach(event::register);
+    private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModContent.TRACK_BLOCK_ENTITY, context -> new ModRenderers.TrackTer(id -> Minecraft.getInstance().getModelManager().getModel(ModelResourceLocation.standalone(id))));
+    }
+
+    private static void onRegisterModels(ModelEvent.RegisterAdditional event) {
+        ModRenderers.TrackTer.registerModels().forEach(id -> event.register(ModelResourceLocation.standalone(id)));
     }
 }
